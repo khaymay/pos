@@ -418,6 +418,7 @@
             <div class="flex flex-wrap justify-between items-center mb-3 gap-2 shrink-0">
                 <div class="flex flex-wrap items-center gap-3">
                     <h2 class="text-lg font-bold text-slate-800">Inventory</h2>
+                    <span id="inv-admin-badge" class="hidden bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full">Admin Unlocked</span>
                     <div class="bg-slate-200/70 p-1 rounded-lg flex gap-1">
                         <button data-action="switch-inv-tab" data-tab="log" id="btn-inv-log" class="inv-btn px-3 py-1 rounded-md bg-white shadow-sm text-xs font-bold text-slate-800 transition-all min-h-[32px]">Adjust & Log</button>
                         <button data-action="switch-inv-tab" data-tab="master" id="btn-inv-master" class="inv-btn px-3 py-1 rounded-md text-xs font-semibold text-slate-500 hover:bg-slate-200 transition-all min-h-[32px]">Master Stock</button>
@@ -577,7 +578,10 @@
         <!-- Expenses Tab -->
         <section id="expense-tab" class="hidden flex-1 flex-col p-3 lg:p-5 overflow-y-auto w-full max-w-6xl mx-auto pb-20 lg:pb-5">
             <div class="flex justify-between items-center mb-3 shrink-0">
-                <h2 class="text-lg font-bold text-slate-800">Expense Management</h2>
+                <div class="flex items-center gap-2.5">
+                    <h2 class="text-lg font-bold text-slate-800">Expense Management</h2>
+                    <span id="exp-admin-badge" class="hidden bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full">Admin Unlocked</span>
+                </div>
                 <button data-action="toggle-settings" class="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-200 rounded-lg transition-colors" title="Settings">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                 </button>
@@ -1485,7 +1489,7 @@
                         const tStr = new Date(logBox.isoDate).toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit'});
                         const logId = logBox.id || '';
                         const isSale = logId && logId.includes('-') && !logId.startsWith('INV-') && !logId.startsWith('FIX-') && !logId.startsWith('REVERT-');
-                        const isRevert = logId.startsWith('REVERT-') || (logBox.notes && (logBox.notes.includes('Revert') || logBox.notes.includes('Reverted')));
+                        const isRevert = !!logBox.reverted || logId.startsWith('REVERT-') || (logBox.notes && (logBox.notes.includes('Revert') || logBox.notes.includes('Reverted')));
                         const isErrorFix = logId.startsWith('FIX-') || (logBox.notes && logBox.notes.includes('Error Fixed'));
                         const isManualRevert = logBox.notes && logBox.notes.includes('Admin Revert');
                         
@@ -1510,8 +1514,11 @@
                         if (linkedVoucherId) {
                             actionBtns += `<button data-action="view-voucher" data-id="${linkedVoucherId}" class="text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 w-7 h-7 flex items-center justify-center rounded-lg transition-colors" title="View Voucher"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg></button>`;
                         }
-                        if (State.isAdmin && !isSale && !isRevert && !isManualRevert && !isErrorFix) {
-                            actionBtns += `<button data-action="admin-revert-inv" data-id="${logId}" class="text-amber-700 hover:bg-amber-100 px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors border border-amber-200 ml-1">Revert</button>`;
+                        if (State.isAdmin && !isSale && !isErrorFix) {
+                            if (!isRevert && !isManualRevert) {
+                                actionBtns += `<button data-action="admin-edit-inv-note" data-id="${Utils.escapeHtml(logId)}" class="text-slate-700 hover:bg-slate-100 px-2 py-1 rounded-md text-[11px] font-bold transition-colors border border-slate-200 ml-1">Edit</button>`;
+                                actionBtns += `<button data-action="admin-revert-inv" data-id="${Utils.escapeHtml(logId)}" class="text-amber-700 hover:bg-amber-100 px-2 py-1 rounded-md text-[11px] font-bold transition-colors border border-amber-200 ml-1">Revert</button>`;
+                            }
                         }
 
                         tb.innerHTML += `
@@ -2656,6 +2663,10 @@
                 if (pin === "785400") {
                     State.isAdmin = true;
                     document.getElementById('petty-cash-topup-section').classList.remove('hidden');
+                    const invBadge = document.getElementById('inv-admin-badge');
+                    const expBadge = document.getElementById('exp-admin-badge');
+                    if (invBadge) invBadge.classList.remove('hidden');
+                    if (expBadge) expBadge.classList.remove('hidden');
                     UI.toggleSettings();
                     UI.renderExpenses();
                     UI.renderInventoryLogs();
@@ -2751,22 +2762,35 @@
             },
 
             async revertInventoryLog(id) {
-                if (!confirm(`WARNING: Revert this Inventory Log?\n\nThis will instantly push the items back to their original Master Stock levels.`)) return;
+                if (!id) { Utils.showToast("Missing log ID", "error"); return; }
+                const log = (State.allFirebaseInventoryLogs || []).find(l => l.id === id);
+                if (!log) { Utils.showToast("Inventory log not found", "error"); return; }
 
-                const log = State.allFirebaseInventoryLogs.find(l => l.id === id);
-                if (!log || !log.changes) return;
+                const changesToRevert = Array.isArray(log.changes) && log.changes.length > 0
+                    ? log.changes
+                    : (log.product && log.size && typeof log.change === 'number'
+                        ? [{ product: log.product, size: log.size, change: log.change }]
+                        : []);
+
+                if (changesToRevert.length === 0) {
+                    Utils.showToast("No item changes found in this log to revert", "error");
+                    return;
+                }
+
+                if (!confirm(`WARNING: Revert this Inventory Log?\n\nThis will instantly push the items back to their original Master Stock levels.`)) return;
 
                 try {
                     const batch = writeBatch(State.db);
                     const reversedChanges = [];
 
-                    log.changes.forEach(c => {
-                        const revChange = -(c.change);
+                    changesToRevert.forEach(c => {
+                        const revChange = -(Number(c.change) || 0);
                         batch.set(doc(State.db, 'inventory', `${c.product}_${c.size}`), { product: c.product, size: c.size, stock: increment(revChange) }, { merge: true });
                         reversedChanges.push({ product: c.product, size: c.size, change: revChange, action: "Admin Revert" });
                     });
 
-                    batch.set(doc(State.db, 'inventory_logs', id), { notes: log.notes + " (Admin Reverted)" }, { merge: true });
+                    const baseNote = (log.notes && log.notes !== '-') ? log.notes : id;
+                    batch.set(doc(State.db, 'inventory_logs', id), { notes: `${baseNote} (Admin Reverted)`, reverted: true }, { merge: true });
 
                     const now = Utils.getYangonTime();
                     const newLogId = `REVERT-${id}`;
@@ -2780,6 +2804,22 @@
                     Utils.showToast("Inventory Successfully Reverted!");
                 } catch(e) {
                     console.error("Revert Error", e); Utils.showToast("Error reverting log", "error");
+                }
+            },
+
+            async editInventoryLogNote(id) {
+                if (!id) return;
+                const log = (State.allFirebaseInventoryLogs || []).find(l => l.id === id);
+                if (!log) return;
+                const currentNote = (log.notes && log.notes !== '-') ? log.notes : '';
+                const updatedNote = prompt("Update inventory log note/reason:", currentNote);
+                if (updatedNote === null) return;
+                try {
+                    await setDoc(doc(State.db, 'inventory_logs', id), { notes: updatedNote.trim() || '-' }, { merge: true });
+                    Utils.showToast("Inventory Log Note Updated!");
+                } catch (e) {
+                    console.error("Edit log note error:", e);
+                    Utils.showToast("Error updating log note", "error");
                 }
             }
         };
@@ -3024,7 +3064,7 @@ This will cross it out in history and return all items back into live inventory.
                         
                         const logsQuery = query(collection(State.db, 'inventory_logs'), orderBy('isoDate', 'desc'), limit(1500));
                         onSnapshot(logsQuery, (snap) => {
-                            const d = []; snap.forEach(doc => d.push(doc.data()));
+                            const d = []; snap.forEach(doc => d.push({ id: doc.id, ...doc.data() }));
                             clearTimeout(logTimeout);
                             logTimeout = setTimeout(() => {
                                 State.allFirebaseInventoryLogs = d; UI.renderInventoryLogs();
@@ -3124,6 +3164,7 @@ This will cross it out in history and return all items back into live inventory.
                 if (action === 'admin-edit-exp') AdminLogic.openEditExpense(btn.dataset.id);
                 if (action === 'close-edit-expense') document.getElementById('edit-expense-modal').classList.add('hidden');
                 if (action === 'admin-delete-exp') AdminLogic.deleteExpense(btn.dataset.id);
+                if (action === 'admin-edit-inv-note') AdminLogic.editInventoryLogNote(btn.dataset.id);
                 if (action === 'admin-revert-inv') AdminLogic.revertInventoryLog(btn.dataset.id);
 
                 if (action === 'preview-cart-voucher') PosLogic.previewCartVoucher();

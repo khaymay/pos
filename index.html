@@ -1987,8 +1987,7 @@
                 if(saleRec.phone) { document.getElementById('print-phone-row').classList.remove('hidden'); document.getElementById('print-phone').innerText = saleRec.phone; } else document.getElementById('print-phone-row').classList.add('hidden');
                 if(saleRec.notes || saleRec.settleNotes) { 
                     document.getElementById('print-notes-container').classList.remove('hidden'); 
-                    document.getElementById('print-notes').innerText = [saleRec.notes, saleRec.settleNotes].filter(Boolean).join('
-'); 
+                    document.getElementById('print-notes').innerText = [saleRec.notes, saleRec.settleNotes].filter(Boolean).join('\n'); 
                 } else document.getElementById('print-notes-container').classList.add('hidden');
                 
                 document.getElementById('print-items').innerHTML = saleRec.items.map(i=>`<tr><td style="padding: 5px 0; vertical-align: top; padding-right: 6px; overflow: hidden;"><div style="font-weight: bold; color: #000; font-size: 13px;">${Utils.escapeHtml(i.category)}</div><div style="font-size: 11px; color: #444; margin-top: 1px;">Size: <span style="font-weight: bold; color: #000;">${Utils.escapeHtml(i.size)}</span> • @ ${Utils.formatMMK(i.price)}</div></td><td style="text-align: center; padding: 5px 0; vertical-align: top; width: 42px; font-weight: bold; font-size: 13px;">${i.qty}</td><td style="text-align: right; padding: 5px 0; vertical-align: top; width: 78px; font-weight: 600; font-size: 13px;">${Utils.formatMMK(i.total)}</td></tr>`).join('');
@@ -2125,9 +2124,7 @@
                     i: State.currentCart.map(i => `${i.category}_${i.size}_${i.qty}`).sort()
                 });
                 if (cartSig === State.lastSavedSignature && (Date.now() - State.lastSavedTimestamp) < 60000) {
-                    if (!confirm("An identical order for this customer was just saved less than 1 minute ago.
-
-Are you sure you want to record it again?")) {
+                    if (!confirm("An identical order for this customer was just saved less than 1 minute ago.\n\nAre you sure you want to record it again?")) {
                         return;
                     }
                 }
@@ -2657,9 +2654,7 @@ Are you sure you want to record it again?")) {
             },
 
             async deleteExpense(id) {
-                if (!confirm(`WARNING: Delete this expense?
-
-If paid by Petty Cash, the money will be refunded to the live balance.`)) return;
+                if (!confirm(`WARNING: Delete this expense?\n\nIf paid by Petty Cash, the money will be refunded to the live balance.`)) return;
                 
                 const exp = State.allFirebaseExpenses.find(e => e.id === id);
                 if (!exp) return;
@@ -2683,9 +2678,7 @@ If paid by Petty Cash, the money will be refunded to the live balance.`)) return
             },
 
             async revertInventoryLog(id) {
-                if (!confirm(`WARNING: Revert this Inventory Log?
-
-This will instantly push the items back to their original Master Stock levels.`)) return;
+                if (!confirm(`WARNING: Revert this Inventory Log?\n\nThis will instantly push the items back to their original Master Stock levels.`)) return;
 
                 const log = State.allFirebaseInventoryLogs.find(l => l.id === id);
                 if (!log || !log.changes) return;

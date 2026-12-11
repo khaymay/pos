@@ -179,9 +179,10 @@
                 <div class="flex-1 overflow-y-auto flex flex-col">
                     <div class="p-3 border-b border-slate-100 bg-slate-50 shrink-0">
                         <div class="space-y-2 validator-inputs">
-                            <div class="grid grid-cols-2 gap-2">
-                                <input type="text" id="cust-name" placeholder="Customer Name *" required class="w-full px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500 placeholder-rose-400 min-h-[36px]">
-                                <input type="tel" id="cust-phone" placeholder="Phone (Optional)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500 bg-white min-h-[36px]">
+                            <div class="flex gap-1.5 items-center">
+                                <input type="text" id="cust-name" placeholder="Customer Name *" required class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500 placeholder-rose-400 min-h-[36px]">
+                                <input type="tel" id="cust-phone" placeholder="Phone" class="w-[108px] shrink-0 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500 bg-white min-h-[36px]">
+                                <button type="button" data-action="clear-checkout-form" class="px-2 py-1.5 bg-slate-200/80 hover:bg-rose-100 text-slate-600 hover:text-rose-700 text-[11px] font-bold rounded-lg transition-colors min-h-[36px] shrink-0" title="Clear Form / New Customer">Clear</button>
                             </div>
                             
                             <div id="payment-container" class="grid grid-cols-1 gap-1.5">
@@ -243,12 +244,15 @@
                             <span id="summary-total" class="text-lg font-black text-rose-600">0 MMK</span>
                         </div>
                     </div>
-                    <div class="flex gap-2">
-                        <button type="button" data-action="save-draft" id="save-draft-btn" disabled class="px-3 py-2.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold text-xs rounded-lg disabled:opacity-40 disabled:cursor-not-allowed transition-colors min-h-[42px] shrink-0" title="Save as Draft">
-                            Save Draft
+                    <div class="flex gap-1.5">
+                        <button type="button" data-action="preview-cart-voucher" id="preview-voucher-btn" disabled class="px-2.5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs rounded-lg disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-1 transition-colors min-h-[42px] shrink-0" title="Preview Voucher Before Saving">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg> Preview
                         </button>
-                        <button type="button" data-action="process-checkout" id="checkout-btn" disabled class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm rounded-lg shadow-sm disabled:opacity-50 disabled:bg-slate-400 disabled:cursor-not-allowed flex justify-center items-center gap-1.5 transition-all min-h-[42px]">
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg> Save & Check Out
+                        <button type="button" data-action="save-draft" id="save-draft-btn" disabled class="px-2.5 py-2.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold text-xs rounded-lg disabled:opacity-40 disabled:cursor-not-allowed transition-colors min-h-[42px] shrink-0" title="Save as Draft">
+                            Draft
+                        </button>
+                        <button type="button" data-action="process-checkout" id="checkout-btn" disabled class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm rounded-lg shadow-sm disabled:opacity-50 disabled:bg-slate-400 disabled:cursor-not-allowed flex justify-center items-center gap-1 transition-all min-h-[42px]">
+                            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg> Check Out
                         </button>
                     </div>
                 </div>
@@ -1092,10 +1096,16 @@
             },
             
             navHistory(dir) {
+                const today = Utils.getYangonTime();
                 const d = new Date(State.historyAnchorDate);
                 if(State.historyMode === 'day') d.setDate(d.getDate() + dir);
                 else if(State.historyMode === 'week') d.setDate(d.getDate() + (dir * 7));
                 else if(State.historyMode === 'month') d.setMonth(d.getMonth() + dir);
+                if (dir > 0) {
+                    if (State.historyMode === 'day' && Utils.startOfDay(d) > Utils.startOfDay(today)) return;
+                    if (State.historyMode === 'week' && Utils.getWeekRange(d).start > Utils.getWeekRange(today).start) return;
+                    if (State.historyMode === 'month' && Utils.getMonthRange(d).start > Utils.getMonthRange(today).start) return;
+                }
                 State.historyAnchorDate = d;
                 PosLogic.applyFilters();
             },
@@ -1349,7 +1359,7 @@
                                 ${amount} <span class="text-[10px] text-slate-400 font-normal">MMK</span>
                             </div>
                             <div class="w-full @3xl:w-auto flex justify-end gap-1.5">
-                                <button data-action="view-voucher" data-id="${s.id}" class="px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-lg text-xs transition-colors min-h-[32px]" title="View Voucher">Voucher</button>
+                                <button data-action="view-voucher" data-id="${s.id}" class="text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 w-8 h-8 flex items-center justify-center rounded-lg transition-colors shrink-0" title="View Voucher"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg></button>
                                 <button data-action="open-settle" data-id="${s.id}" class="flex-1 @3xl:flex-initial px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold rounded-lg text-xs transition-colors min-h-[32px]">Settle</button>
                             </div>
                         </div>`;
@@ -1498,7 +1508,7 @@
                         
                         let actionBtns = '';
                         if (linkedVoucherId) {
-                            actionBtns += `<button data-action="view-voucher" data-id="${linkedVoucherId}" class="text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors">View Voucher</button>`;
+                            actionBtns += `<button data-action="view-voucher" data-id="${linkedVoucherId}" class="text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 w-7 h-7 flex items-center justify-center rounded-lg transition-colors" title="View Voucher"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg></button>`;
                         }
                         if (State.isAdmin && !isSale && !isRevert && !isManualRevert && !isErrorFix) {
                             actionBtns += `<button data-action="admin-revert-inv" data-id="${logId}" class="text-amber-700 hover:bg-amber-100 px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors border border-amber-200 ml-1">Revert</button>`;
@@ -1818,7 +1828,9 @@
                 const hasItems = State.currentCart.length > 0; 
                 const hasName = document.getElementById('cust-name').value.trim() !== '';
                 
+                const previewBtn = document.getElementById('preview-voucher-btn');
                 if (draftBtn) draftBtn.disabled = !hasItems;
+                if (previewBtn) previewBtn.disabled = !hasItems;
                 if (!btn) return;
                 if (State.isCheckingOut) { btn.disabled = true; return; }
 
@@ -1916,9 +1928,8 @@
             },
 
             clearDraftMode() {
-                State.activeDraftId = null;
-                document.getElementById('editing-draft-badge').classList.add('hidden');
-                Utils.showToast("Exited draft edit mode", "warn");
+                PosLogic.resetCartForm();
+                Utils.showToast("Cleared checkout form", "warn");
             },
 
             async deleteDraft(draftId) {
@@ -2000,12 +2011,47 @@
                 if (saleRec.status === 'Voided') {
                     voidStamp.classList.remove('hidden');
                     if (voidBtn) voidBtn.classList.add('hidden');
+                } else if (saleRec.status === 'Preview') {
+                    voidStamp.classList.add('hidden');
+                    if (voidBtn) voidBtn.classList.add('hidden');
                 } else {
                     voidStamp.classList.add('hidden');
                     if (voidBtn) voidBtn.classList.remove('hidden');
                 }
             },
             
+            previewCartVoucher() {
+                if (State.currentCart.length === 0) return;
+                const totals = PosLogic.calculateTotals();
+                const now = Utils.getYangonTime();
+                const cName = document.getElementById('cust-name').value.trim() || 'Customer';
+                const cPhone = document.getElementById('cust-phone').value.trim();
+                const notes = document.getElementById('sale-notes').value.trim();
+                const pay = State.currentSaleType === 'Credit'
+                    ? (document.getElementById('credit-period').value ? document.getElementById('credit-period').value + ' Days' : 'Credit')
+                    : (document.getElementById('payment-method').value || '-');
+                const partnerCheckbox = document.getElementById('is-partner-deal');
+                const isPartner = partnerCheckbox ? partnerCheckbox.checked : false;
+                const finalSaleType = isPartner ? `${State.currentSaleType} (Partner)` : State.currentSaleType;
+
+                const previewRec = {
+                    id: 'PREVIEW',
+                    isoDate: now.toISOString(),
+                    saleType: finalSaleType,
+                    paymentMethod: pay,
+                    paymentStatus: 'Preview',
+                    customer: cName,
+                    phone: cPhone,
+                    notes: notes,
+                    status: 'Preview',
+                    items: State.currentCart.map(i => ({ category: i.category, size: i.size, qty: i.qty, price: i.effectivePrice, total: i.total })),
+                    totals: totals
+                };
+                State.currentVoucherId = 'PREVIEW';
+                PosLogic.populateVoucherHTML(previewRec);
+                document.getElementById('voucher-modal').classList.remove('hidden');
+            },
+
             viewVoucher(id) {
                 const sale = State.allFirebaseSales.find(s => s.id === id);
                 if(sale) {
@@ -2072,28 +2118,46 @@
                     });
 
                     const filename = `Voucher-${State.currentVoucherId || 'Export'}.png`;
-                    await new Promise((resolve) => {
-                        canvas.toBlob((blob) => {
-                            if (blob) {
-                                const blobUrl = URL.createObjectURL(blob);
-                                const link = document.createElement('a');
-                                link.download = filename;
-                                link.href = blobUrl;
-                                document.body.appendChild(link);
-                                link.click();
-                                link.remove();
-                                setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
-                            } else {
-                                const link = document.createElement('a');
-                                link.download = filename;
-                                link.href = canvas.toDataURL('image/png');
-                                link.click();
-                            }
-                            resolve();
-                        }, 'image/png');
-                    });
+                    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+                    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-                    Utils.showToast("Voucher Image Saved!");
+                    let sharedViaSheet = false;
+                    if (blob && isIOS && navigator.share && navigator.canShare) {
+                        const file = new File([blob], filename, { type: 'image/png' });
+                        if (navigator.canShare({ files: [file] })) {
+                            try {
+                                await navigator.share({
+                                    files: [file],
+                                    title: filename
+                                });
+                                sharedViaSheet = true;
+                                Utils.showToast("Opened iOS Share Sheet — tap 'Save Image' for Photos!");
+                            } catch (shareErr) {
+                                if (shareErr && shareErr.name === 'AbortError') {
+                                    sharedViaSheet = true; // User closed share sheet intentionally
+                                }
+                            }
+                        }
+                    }
+
+                    if (!sharedViaSheet) {
+                        if (blob) {
+                            const blobUrl = URL.createObjectURL(blob);
+                            const link = document.createElement('a');
+                            link.download = filename;
+                            link.href = blobUrl;
+                            document.body.appendChild(link);
+                            link.click();
+                            link.remove();
+                            setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+                        } else {
+                            const link = document.createElement('a');
+                            link.download = filename;
+                            link.href = canvas.toDataURL('image/png');
+                            link.click();
+                        }
+                        Utils.showToast("Voucher Image Saved!");
+                    }
                 } catch (err) {
                     console.error("Image export error:", err);
                     Utils.showToast("Could not save image. Try Print -> Save as PDF.", "error");
@@ -2210,6 +2274,15 @@
                 }
                 
                 document.getElementById('hist-date-label').innerText = label;
+                const nextHistBtn = document.getElementById('btn-hist-next');
+                if (nextHistBtn) {
+                    const today = Utils.getYangonTime();
+                    let isCurrentOrFuture = false;
+                    if (State.historyMode === 'day') isCurrentOrFuture = Utils.startOfDay(d) >= Utils.startOfDay(today);
+                    else if (State.historyMode === 'week') isCurrentOrFuture = Utils.getWeekRange(d).start >= Utils.getWeekRange(today).start;
+                    else isCurrentOrFuture = Utils.getMonthRange(d).start >= Utils.getMonthRange(today).start;
+                    nextHistBtn.disabled = isCurrentOrFuture;
+                }
                 
                 if (!State.allFirebaseSales) return;
                 
@@ -3020,6 +3093,7 @@ This will cross it out in history and return all items back into live inventory.
                 if (action === 'load-draft') PosLogic.loadDraft(btn.dataset.id);
                 if (action === 'delete-draft') PosLogic.deleteDraft(btn.dataset.id);
                 if (action === 'clear-draft-mode') PosLogic.clearDraftMode();
+                if (action === 'clear-checkout-form') { PosLogic.resetCartForm(); Utils.showToast("Ready for new customer", "warn"); }
                 
                 if (action === 'remove-adj-item') InventoryLogic.removeFromAdjCart(Number(btn.dataset.id));
                 if (action === 'submit-adjustment') InventoryLogic.submitAdjustment();
@@ -3052,6 +3126,7 @@ This will cross it out in history and return all items back into live inventory.
                 if (action === 'admin-delete-exp') AdminLogic.deleteExpense(btn.dataset.id);
                 if (action === 'admin-revert-inv') AdminLogic.revertInventoryLog(btn.dataset.id);
 
+                if (action === 'preview-cart-voucher') PosLogic.previewCartVoucher();
                 if (action === 'view-voucher') PosLogic.viewVoucher(btn.dataset.id);
                 if (action === 'close-voucher') PosLogic.closeVoucher();
                 if (action === 'print-voucher') window.print();

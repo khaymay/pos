@@ -952,7 +952,7 @@
     invLog: { mode: 'day', anchor: new Date() },
     invErrors: { mode: 'all', anchor: new Date() },
     expenses: { mode: 'month', anchor: new Date() }
-}
+},
             isAdmin: false,
             isCheckingOut: false,
             lastSavedSignature: "",
@@ -1042,7 +1042,7 @@ inTimeframe: (isoDate, tf, now = Utils.getYangonTime()) => {
     if (!range) return true;
     const t = new Date(isoDate).getTime();
     return t >= range.start.getTime() && t <= range.end.getTime();
-}
+},
             formatMMK: (num) => Number(num).toLocaleString('en-US'),
             showToast: (msg, type = 'success') => {
                 const container = document.getElementById('toast-container');
@@ -3214,21 +3214,23 @@ inTimeframe: (isoDate, tf, now = Utils.getYangonTime()) => {
             }
         };
 
-        function attachEvents() { const tfBar = e.target.closest('[data-tf-scope]');
-if (tfBar) {
-    const scope = tfBar.dataset.tfScope;
-    const modeBtn = e.target.closest('[data-tf-mode]');
-    if (modeBtn) { UI.setTimeframeMode(scope, modeBtn.dataset.tfMode); return; }
-    const stepBtn = e.target.closest('[data-tf-step]');
-    if (stepBtn) { UI.stepTimeframe(scope, Number(stepBtn.dataset.tfStep)); return; }
-    const resetBtn = e.target.closest('[data-tf-reset]');
-    if (resetBtn) {
-        const tf = State.timeframes[scope];
-        if (tf) { tf.anchor = Utils.getYangonTime(); UI.stepTimeframe(scope, 0); }
-        return;
-    }
-}
+        function attachEvents() {
             document.body.addEventListener('click', (e) => {
+                const tfBar = e.target.closest('[data-tf-scope]');
+                if (tfBar) {
+                    const scope = tfBar.dataset.tfScope;
+                    const modeBtn = e.target.closest('[data-tf-mode]');
+                    if (modeBtn) { UI.setTimeframeMode(scope, modeBtn.dataset.tfMode); return; }
+                    const stepBtn = e.target.closest('[data-tf-step]');
+                    if (stepBtn) { UI.stepTimeframe(scope, Number(stepBtn.dataset.tfStep)); return; }
+                    const resetBtn = e.target.closest('[data-tf-reset]');
+                    if (resetBtn) {
+                        const tf = State.timeframes[scope];
+                        if (tf) { tf.anchor = Utils.getYangonTime(); UI.stepTimeframe(scope, 0); }
+                        return;
+                    }
+                }
+
                 const btn = e.target.closest('[data-action]');
                 if (!btn) return;
                 

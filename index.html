@@ -845,7 +845,7 @@
                     </div>
 
                     <div class="text-center mb-3 relative z-0">
-                        <img id="voucher-logo-img" src="logo.png" alt="Khay May" class="mx-auto print-logo object-contain" style="height: 46px; margin-bottom: 4px;">
+                        <img id="voucher-logo-img" src="logo.png" crossorigin="anonymous" alt="Khay May" class="mx-auto print-logo object-contain" style="height: 68px; width: auto; margin-bottom: 6px;">
                         <h1 style="font-size: 20px; font-weight: bold; margin: 0; line-height: 1.2; letter-spacing: -0.5px;">Khay May</h1>
                         <p style="font-size: 12px; margin: 2px 0; line-height: 1.2; color: #333;">Baby & Children Clothing</p>
                         <p style="font-size: 11px; font-weight: bold; margin: 3px 0; font-family: 'Padauk', sans-serif; line-height: 1.3;">ဈေးချိုပြီးနေ့တိုင်းဝတ်လိုကောင်းတာ Khay May ပါ။</p>
@@ -2103,11 +2103,42 @@
                     clonedArea.style.boxShadow = 'none';
                     clonedArea.style.backgroundColor = '#ffffff';
 
-                    // Strip external logo if it failed to load so html2canvas never taints or hangs
-                    const logoEl = clonedArea.querySelector('img');
-                    if (logoEl) {
-                        if (!logoEl.complete || logoEl.naturalWidth === 0) {
-                            logoEl.remove();
+                    // Ensure logo.png is loaded and converted to a same-origin Data URL so html2canvas renders it reliably
+                    const origLogo = area.querySelector('#voucher-logo-img');
+                    const clonedLogo = clonedArea.querySelector('#voucher-logo-img');
+                    if (origLogo && clonedLogo) {
+                        if (!origLogo.complete || origLogo.naturalWidth === 0) {
+                            await new Promise((resolve) => {
+                                const timer = setTimeout(resolve, 1200);
+                                origLogo.addEventListener('load', () => { clearTimeout(timer); resolve(); }, { once: true });
+                                origLogo.addEventListener('error', () => { clearTimeout(timer); resolve(); }, { once: true });
+                            });
+                        }
+                        if (origLogo.complete && origLogo.naturalWidth > 0) {
+                            try {
+                                const resp = await fetch(origLogo.currentSrc || origLogo.src, { cache: 'force-cache' });
+                                if (resp.ok) {
+                                    const logoBlob = await resp.blob();
+                                    const dataUrl = await new Promise((resolve) => {
+                                        const reader = new FileReader();
+                                        reader.onloadend = () => resolve(reader.result);
+                                        reader.readAsDataURL(logoBlob);
+                                    });
+                                    if (typeof dataUrl === 'string' && dataUrl.startsWith('data:')) {
+                                        clonedLogo.src = dataUrl;
+                                    }
+                                }
+                            } catch (_) {
+                                // Keep cloned src if fetch is blocked; html2canvas will use existing attributes
+                            }
+                            clonedLogo.style.height = '68px';
+                            clonedLogo.style.width = 'auto';
+                            clonedLogo.style.maxWidth = '100%';
+                            clonedLogo.style.objectFit = 'contain';
+                            clonedLogo.style.display = 'block';
+                            clonedLogo.style.margin = '0 auto 6px auto';
+                        } else {
+                            clonedLogo.remove();
                         }
                     }
 
@@ -2985,41 +3016,84 @@
             },
             
             async voidVoucher(id) {
-                if(!confirm(`WARNING: Are you sure you want to VOID voucher ${id}?
+                if (!id || id === 'PREVIEW') return;
+                const localSale = (State.allFirebaseSales || []).find(s => s.id === id);
+                if (!localSale) {
+                    Utils.showToast("Voucher not found", "error");
+                    return;
+                }
+                if (localSale.status === 'Voided') {
+                    Utils.showToast("This voucher is already voided", "warn");
+                    return;
+                }
 
-This will cross it out in history and return all items back into live inventory.`)) return;
-                
-                const sale = State.allFirebaseSales.find(s => s.id === id);
-                if(!sale) return;
-                
+                if (!confirm(`WARNING: Are you sure you want to VOID voucher ${id}?\n\nThis will cross it out in history and return all items back into live inventory.`)) return;
+
+                const voidBtn = document.getElementById('btn-modal-void');
+                if (voidBtn) { voidBtn.disabled = true; voidBtn.innerText = "Voiding..."; }
+
                 try {
-                    const batch = writeBatch(State.db);
-                    
-                    batch.set(doc(State.db, 'sales', id), { status: 'Voided' }, { merge: true });
-                    
-                    const changes = [];
-                    sale.items.forEach(i => {
-                        batch.set(doc(State.db, 'inventory', `${i.category}_${i.size}`), { product: i.category, size: i.size, stock: increment(i.qty) }, { merge: true });
-                        changes.push({ product: i.category, size: i.size, change: i.qty, action: "Voided" });
-                    });
-                    
+                    const saleRef = doc(State.db, 'sales', id);
                     const now = Utils.getYangonTime();
                     const logId = `REVERT-${id}`;
-                    const logRec = { type: "Consolidated_Inventory", date: now.toISOString().split('T')[0], isoDate: now.toISOString(), notes: `Reverted Voucher: ${id}`, id: logId, changes: changes };
-                    batch.set(doc(State.db, 'inventory_logs', logId), logRec);
-                    
-                    await batch.commit();
-                    
-                    if(State.webAppUrl) fetch(State.webAppUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ type: "VoidSale", id: id }) }).catch(e=>{});
-                    
+                    const logRef = doc(State.db, 'inventory_logs', logId);
+
+                    const result = await runTransaction(State.db, async (transaction) => {
+                        const snap = await transaction.get(saleRef);
+                        if (!snap.exists()) return { ok: false, reason: 'missing' };
+
+                        const saleData = snap.data();
+                        if (saleData.status === 'Voided') {
+                            return { ok: false, reason: 'already_voided' };
+                        }
+
+                        transaction.set(saleRef, { status: 'Voided', voidedAt: now.toISOString() }, { merge: true });
+
+                        const changes = [];
+                        (saleData.items || []).forEach(i => {
+                            const invRef = doc(State.db, 'inventory', `${i.category}_${i.size}`);
+                            transaction.set(invRef, { product: i.category, size: i.size, stock: increment(i.qty) }, { merge: true });
+                            changes.push({ product: i.category, size: i.size, change: i.qty, action: "Voided" });
+                        });
+
+                        const logRec = {
+                            type: "Consolidated_Inventory",
+                            date: now.toISOString().split('T')[0],
+                            isoDate: now.toISOString(),
+                            notes: `Reverted Voucher: ${id}`,
+                            id: logId,
+                            changes: changes
+                        };
+                        transaction.set(logRef, logRec);
+
+                        return { ok: true };
+                    });
+
+                    if (!result.ok) {
+                        if (result.reason === 'already_voided') {
+                            Utils.showToast("Voucher was already voided — stock was not double-restored", "warn");
+                        } else {
+                            Utils.showToast("Voucher not found in database", "error");
+                        }
+                        return;
+                    }
+
+                    if (State.webAppUrl) fetch(State.webAppUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ type: "VoidSale", id: id }) }).catch(e => {});
+
                     PosLogic.closeVoucher();
                     Utils.showToast("Voucher Voided Successfully");
-                } catch(e) {
-                    console.error("Void error", e); Utils.showToast("Error voiding voucher", "error");
+                } catch (e) {
+                    console.error("Void error", e);
+                    Utils.showToast("Error voiding voucher", "error");
+                } finally {
+                    if (voidBtn) {
+                        voidBtn.disabled = false;
+                        voidBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg> Void`;
+                    }
                 }
             },
-            
-            init() {
+
+                        init() {
                 // IMPORTANT: PASTE YOUR FIREBASE CONFIGURATION HERE
                 const p1 = "AIzaSyC_y2V"; const p2 = "R9T9-PGQ5Y-mKnK"; const p3 = "JSdslJm3ISQWc";
                 const config = {

@@ -947,6 +947,12 @@
         const DEFAULT_SHEET_URL = "https://script.google.com/macros/s/AKfycbzvUlrJj9et8GXMvHtX-kLYuqDnGu9XZDN2UGc9EB5nMoZ4D2wL-HqEXIkiOMHvm4i6/exec";
         
         const State = {
+            timeframes: {
+    sales: { mode: 'day', anchor: new Date() },
+    invLog: { mode: 'day', anchor: new Date() },
+    invErrors: { mode: 'all', anchor: new Date() },
+    expenses: { mode: 'month', anchor: new Date() }
+}
             isAdmin: false,
             isCheckingOut: false,
             lastSavedSignature: "",
@@ -996,6 +1002,47 @@
         };
 
         const Utils = {
+            getTimeframeRange: (mode, anchor) => {
+    if (mode === 'all') return null;
+    if (mode === 'week') return Utils.getWeekRange(anchor);
+    if (mode === 'month') return Utils.getMonthRange(anchor);
+    return { start: Utils.startOfDay(anchor), end: Utils.endOfDay(anchor) };
+},
+formatTimeframeLabel: (mode, anchor) => {
+    if (mode === 'all') return 'All Time';
+    if (mode === 'week') {
+        const r = Utils.getWeekRange(anchor);
+        return `Week of ${r.start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+    }
+    if (mode === 'month') return anchor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    return anchor.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+},
+isAtCurrentTimeframe: (mode, anchor, now = Utils.getYangonTime()) => {
+    if (mode === 'all') return true;
+    if (mode === 'week') return Utils.getWeekRange(anchor).start >= Utils.getWeekRange(now).start;
+    if (mode === 'month') return Utils.getMonthRange(anchor).start >= Utils.getMonthRange(now).start;
+    return Utils.startOfDay(anchor) >= Utils.startOfDay(now);
+},
+clampTimeframe: (tf, now = Utils.getYangonTime()) => {
+    if (!tf || tf.mode === 'all') return;
+    if (tf.mode === 'week') {
+        const cur = Utils.getWeekRange(now).start;
+        if (Utils.getWeekRange(tf.anchor).start > cur) tf.anchor = new Date(cur);
+    } else if (tf.mode === 'month') {
+        const cur = Utils.getMonthRange(now).start;
+        if (Utils.getMonthRange(tf.anchor).start > cur) tf.anchor = new Date(cur);
+    } else {
+        const cur = Utils.startOfDay(now);
+        if (Utils.startOfDay(tf.anchor) > cur) tf.anchor = new Date(cur);
+    }
+},
+inTimeframe: (isoDate, tf, now = Utils.getYangonTime()) => {
+    if (!tf || tf.mode === 'all') return true;
+    const range = Utils.getTimeframeRange(tf.mode, tf.anchor);
+    if (!range) return true;
+    const t = new Date(isoDate).getTime();
+    return t >= range.start.getTime() && t <= range.end.getTime();
+}
             formatMMK: (num) => Number(num).toLocaleString('en-US'),
             showToast: (msg, type = 'success') => {
                 const container = document.getElementById('toast-container');
@@ -3016,82 +3063,72 @@
             },
             
             async voidVoucher(id) {
-                if (!id || id === 'PREVIEW') return;
-                const localSale = (State.allFirebaseSales || []).find(s => s.id === id);
-                if (!localSale) {
-                    Utils.showToast("Voucher not found", "error");
-                    return;
-                }
-                if (localSale.status === 'Voided') {
-                    Utils.showToast("This voucher is already voided", "warn");
-                    return;
-                }
+    if (!id || id === 'PREVIEW') return;
+    const localSale = (State.allFirebaseSales || []).find(s => s.id === id);
+    if (!localSale) { Utils.showToast("Voucher not found", "error"); return; }
+    if (localSale.status === 'Voided') { Utils.showToast("This voucher is already voided", "warn"); return; }
 
-                if (!confirm(`WARNING: Are you sure you want to VOID voucher ${id}?\n\nThis will cross it out in history and return all items back into live inventory.`)) return;
+    if (!confirm(`WARNING: Are you sure you want to VOID voucher ${id}?\n\nThis will cross it out in history and return all items back into live inventory.`)) return;
 
-                const voidBtn = document.getElementById('btn-modal-void');
-                if (voidBtn) { voidBtn.disabled = true; voidBtn.innerText = "Voiding..."; }
+    const voidBtn = document.getElementById('btn-modal-void');
+    if (voidBtn) { voidBtn.disabled = true; voidBtn.innerText = "Voiding..."; }
 
-                try {
-                    const saleRef = doc(State.db, 'sales', id);
-                    const now = Utils.getYangonTime();
-                    const logId = `REVERT-${id}`;
-                    const logRef = doc(State.db, 'inventory_logs', logId);
+    try {
+        const saleRef = doc(State.db, 'sales', id);
+        const now = Utils.getYangonTime();
+        const logId = `REVERT-${id}`;
+        const logRef = doc(State.db, 'inventory_logs', logId);
 
-                    const result = await runTransaction(State.db, async (transaction) => {
-                        const snap = await transaction.get(saleRef);
-                        if (!snap.exists()) return { ok: false, reason: 'missing' };
+        const result = await runTransaction(State.db, async (transaction) => {
+            const snap = await transaction.get(saleRef);
+            if (!snap.exists()) return { ok: false, reason: 'missing' };
 
-                        const saleData = snap.data();
-                        if (saleData.status === 'Voided') {
-                            return { ok: false, reason: 'already_voided' };
-                        }
+            const saleData = snap.data();
+            if (saleData.status === 'Voided') return { ok: false, reason: 'already_voided' };
 
-                        transaction.set(saleRef, { status: 'Voided', voidedAt: now.toISOString() }, { merge: true });
+            transaction.set(saleRef, { status: 'Voided', voidedAt: now.toISOString() }, { merge: true });
 
-                        const changes = [];
-                        (saleData.items || []).forEach(i => {
-                            const invRef = doc(State.db, 'inventory', `${i.category}_${i.size}`);
-                            transaction.set(invRef, { product: i.category, size: i.size, stock: increment(i.qty) }, { merge: true });
-                            changes.push({ product: i.category, size: i.size, change: i.qty, action: "Voided" });
-                        });
+            const changes = [];
+            (saleData.items || []).forEach(i => {
+                const invRef = doc(State.db, 'inventory', `${i.category}_${i.size}`);
+                transaction.set(invRef, { product: i.category, size: i.size, stock: increment(i.qty) }, { merge: true });
+                changes.push({ product: i.category, size: i.size, change: i.qty, action: "Voided" });
+            });
 
-                        const logRec = {
-                            type: "Consolidated_Inventory",
-                            date: now.toISOString().split('T')[0],
-                            isoDate: now.toISOString(),
-                            notes: `Reverted Voucher: ${id}`,
-                            id: logId,
-                            changes: changes
-                        };
-                        transaction.set(logRef, logRec);
+            transaction.set(logRef, {
+                type: "Consolidated_Inventory",
+                date: now.toISOString().split('T')[0],
+                isoDate: now.toISOString(),
+                notes: `Reverted Voucher: ${id}`,
+                id: logId,
+                changes: changes
+            });
+            return { ok: true };
+        });
 
-                        return { ok: true };
-                    });
+        if (!result.ok) {
+            Utils.showToast(
+                result.reason === 'already_voided'
+                    ? "Voucher was already voided — stock was not double-restored"
+                    : "Voucher not found in database",
+                result.reason === 'already_voided' ? "warn" : "error"
+            );
+            return;
+        }
 
-                    if (!result.ok) {
-                        if (result.reason === 'already_voided') {
-                            Utils.showToast("Voucher was already voided — stock was not double-restored", "warn");
-                        } else {
-                            Utils.showToast("Voucher not found in database", "error");
-                        }
-                        return;
-                    }
-
-                    if (State.webAppUrl) fetch(State.webAppUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ type: "VoidSale", id: id }) }).catch(e => {});
-
-                    PosLogic.closeVoucher();
-                    Utils.showToast("Voucher Voided Successfully");
-                } catch (e) {
-                    console.error("Void error", e);
-                    Utils.showToast("Error voiding voucher", "error");
-                } finally {
-                    if (voidBtn) {
-                        voidBtn.disabled = false;
-                        voidBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg> Void`;
-                    }
-                }
-            },
+        if (State.webAppUrl) fetch(State.webAppUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ type: "VoidSale", id: id }) }).catch(() => {});
+        PosLogic.closeVoucher();
+        Utils.showToast("Voucher Voided Successfully");
+    } catch (e) {
+        console.error("Void error", e);
+        Utils.showToast("Error voiding voucher", "error");
+    } finally {
+        if (voidBtn) {
+            voidBtn.disabled = false;
+            voidBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg> Void`;
+        }
+    }
+},
 
                         init() {
                 // IMPORTANT: PASTE YOUR FIREBASE CONFIGURATION HERE
@@ -3177,7 +3214,20 @@
             }
         };
 
-        function attachEvents() {
+        function attachEvents() { const tfBar = e.target.closest('[data-tf-scope]');
+if (tfBar) {
+    const scope = tfBar.dataset.tfScope;
+    const modeBtn = e.target.closest('[data-tf-mode]');
+    if (modeBtn) { UI.setTimeframeMode(scope, modeBtn.dataset.tfMode); return; }
+    const stepBtn = e.target.closest('[data-tf-step]');
+    if (stepBtn) { UI.stepTimeframe(scope, Number(stepBtn.dataset.tfStep)); return; }
+    const resetBtn = e.target.closest('[data-tf-reset]');
+    if (resetBtn) {
+        const tf = State.timeframes[scope];
+        if (tf) { tf.anchor = Utils.getYangonTime(); UI.stepTimeframe(scope, 0); }
+        return;
+    }
+}
             document.body.addEventListener('click', (e) => {
                 const btn = e.target.closest('[data-action]');
                 if (!btn) return;

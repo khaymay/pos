@@ -294,15 +294,18 @@
                 <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-3 mb-3 shrink-0">
                     <div class="flex flex-wrap justify-between items-center gap-2.5">
                         <div class="flex flex-wrap items-center gap-2">
-                            <div class="flex items-center bg-slate-100 p-0.5 rounded-lg">
-                                <button data-action="set-history-view" data-view="day" id="btn-hist-day" class="px-2.5 py-1 bg-white shadow-sm rounded-md font-bold text-slate-800 text-xs transition-all min-h-[32px]">Day</button>
-                                <button data-action="set-history-view" data-view="week" id="btn-hist-week" class="px-2.5 py-1 text-slate-500 hover:text-slate-700 font-bold text-xs transition-all min-h-[32px]">Week</button>
-                                <button data-action="set-history-view" data-view="month" id="btn-hist-month" class="px-2.5 py-1 text-slate-500 hover:text-slate-700 font-bold text-xs transition-all min-h-[32px]">Month</button>
-                            </div>
-                            <div class="flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-0.5">
-                                <button data-action="nav-history" data-dir="-1" class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-slate-100 text-slate-600 transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg></button>
-                                <span id="hist-date-label" class="font-bold text-xs text-slate-700 min-w-[115px] text-center">...</span>
-                                <button data-action="nav-history" data-dir="1" id="btn-hist-next" class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-slate-100 text-slate-600 transition-colors disabled:opacity-30"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></button>
+                            <div class="flex flex-wrap items-center gap-1.5" data-tf-scope="sales" data-tf-modes="day,week,month">
+                                <div class="flex items-center bg-slate-100 p-0.5 rounded-lg">
+                                    <button type="button" data-tf-mode="day" id="btn-hist-day" class="px-2.5 py-1 rounded-md font-bold text-xs transition-all min-h-[32px]">Day</button>
+                                    <button type="button" data-tf-mode="week" id="btn-hist-week" class="px-2.5 py-1 rounded-md font-bold text-xs transition-all min-h-[32px]">Week</button>
+                                    <button type="button" data-tf-mode="month" id="btn-hist-month" class="px-2.5 py-1 rounded-md font-bold text-xs transition-all min-h-[32px]">Month</button>
+                                </div>
+                                <div class="flex items-center gap-0.5 bg-white border border-slate-200 rounded-lg p-0.5">
+                                    <button type="button" data-tf-step="-1" class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-slate-100 text-slate-600 transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg></button>
+                                    <span data-tf-label id="hist-date-label" class="font-bold text-xs text-slate-700 min-w-[115px] text-center">...</span>
+                                    <button type="button" data-tf-step="1" id="btn-hist-next" class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-slate-100 text-slate-600 transition-colors disabled:opacity-30"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></button>
+                                </div>
+                                <button type="button" data-tf-reset class="hidden px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-600 min-h-[30px]">Now</button>
                             </div>
                             <div class="relative w-48 sm:w-56">
                                 <svg class="w-3.5 h-3.5 absolute left-2.5 top-1/2 transform -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
@@ -344,10 +347,22 @@
             <!-- DAILY SUMMARY VIEW -->
             <div id="sales-summary-view" class="sales-view flex-1 flex flex-col hidden min-h-0 space-y-3">
                 <div class="bg-indigo-600 rounded-xl shadow-sm p-4 text-white shrink-0 flex flex-col md:flex-row justify-between items-center gap-4">
-                    <div class="text-center md:text-left">
+                    <div class="text-center md:text-left space-y-1.5">
                         <h3 class="text-indigo-200 font-bold uppercase tracking-wider text-[10px]">Total Revenue</h3>
                         <p id="summary-overall-rev" class="text-2xl font-black">0 MMK</p>
-                        <p class="text-indigo-300 text-[10px]">(Reflects Day/Week/Month selection)</p>
+                        <div class="flex flex-wrap items-center justify-center md:justify-start gap-1.5 pt-0.5" data-tf-scope="sales" data-tf-modes="day,week,month">
+                            <div class="flex items-center bg-indigo-800/70 p-0.5 rounded-lg">
+                                <button type="button" data-tf-mode="day" class="px-2 py-0.5 rounded-md font-bold text-[11px] transition-all">Day</button>
+                                <button type="button" data-tf-mode="week" class="px-2 py-0.5 rounded-md font-bold text-[11px] transition-all">Week</button>
+                                <button type="button" data-tf-mode="month" class="px-2 py-0.5 rounded-md font-bold text-[11px] transition-all">Month</button>
+                            </div>
+                            <div class="flex items-center gap-0.5 bg-indigo-900/60 border border-indigo-400/30 rounded-lg p-0.5">
+                                <button type="button" data-tf-step="-1" class="w-7 h-7 flex items-center justify-center rounded-md hover:bg-indigo-700 text-indigo-100 transition-colors">&lsaquo;</button>
+                                <span data-tf-label class="font-bold text-[11px] text-white min-w-[105px] text-center">...</span>
+                                <button type="button" data-tf-step="1" class="w-7 h-7 flex items-center justify-center rounded-md hover:bg-indigo-700 text-indigo-100 transition-colors disabled:opacity-30">&rsaquo;</button>
+                            </div>
+                            <button type="button" data-tf-reset class="hidden px-2 py-0.5 rounded-md bg-indigo-500/50 hover:bg-indigo-500 text-[10px] font-bold text-white">Now</button>
+                        </div>
                     </div>
                     <div class="w-full md:w-auto flex-1 bg-indigo-700/50 rounded-lg p-2.5 max-h-[120px] overflow-y-auto">
                         <h3 class="text-indigo-200 font-bold uppercase tracking-wider text-[10px] mb-1 border-b border-indigo-500/50 pb-1">Combined Items Sold</h3>
@@ -484,10 +499,19 @@
                                 <option value="All">Sizes</option>
                             </select>
                         </div>
-                        <div class="flex items-center gap-0.5 bg-white border border-slate-200 rounded-lg p-0.5 shrink-0">
-                            <button data-action="prev-date" data-target="inv-log-date" class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-slate-100 text-slate-600 transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg></button>
-                            <input type="date" id="inv-log-date" class="px-1 py-0.5 text-xs focus:outline-none font-bold border-none bg-transparent w-[110px] text-center">
-                            <button data-action="next-date" data-target="inv-log-date" id="inv-log-date-next" class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-slate-100 text-slate-600 transition-colors disabled:opacity-30"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></button>
+                        <div class="flex flex-wrap items-center gap-1 shrink-0" data-tf-scope="invLog" data-tf-modes="day,week,month">
+                            <div class="flex items-center bg-slate-100 p-0.5 rounded-lg">
+                                <button type="button" data-tf-mode="day" class="px-2 py-0.5 rounded-md font-bold text-[11px] transition-all min-h-[30px]">Day</button>
+                                <button type="button" data-tf-mode="week" class="px-2 py-0.5 rounded-md font-bold text-[11px] transition-all min-h-[30px]">Week</button>
+                                <button type="button" data-tf-mode="month" class="px-2 py-0.5 rounded-md font-bold text-[11px] transition-all min-h-[30px]">Month</button>
+                            </div>
+                            <div class="flex items-center gap-0.5 bg-white border border-slate-200 rounded-lg p-0.5">
+                                <button type="button" data-tf-step="-1" class="w-7 h-7 flex items-center justify-center rounded-md hover:bg-slate-100 text-slate-600 transition-colors">&lsaquo;</button>
+                                <span data-tf-label class="font-bold text-[11px] text-slate-700 min-w-[98px] text-center">...</span>
+                                <button type="button" data-tf-step="1" id="inv-log-date-next" class="w-7 h-7 flex items-center justify-center rounded-md hover:bg-slate-100 text-slate-600 transition-colors disabled:opacity-30">&rsaquo;</button>
+                            </div>
+                            <input type="date" id="inv-log-date" class="sr-only">
+                            <button type="button" data-tf-reset class="hidden px-1.5 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-600 min-h-[28px]">Now</button>
                         </div>
                     </div>
                     <div class="overflow-y-auto flex-1 relative bg-slate-50/50 p-2.5 min-h-[250px]">
@@ -560,9 +584,25 @@
                             <h3 class="text-xs font-bold text-slate-800">Error & Return Tracker</h3>
                             <span id="err-pending-summary" class="bg-rose-100 text-rose-700 text-[10px] font-bold px-2 py-0.5 rounded-full">0 pcs in error</span>
                         </div>
-                        <div class="flex items-center bg-slate-200/70 p-0.5 rounded-lg text-[11px]">
-                            <button type="button" data-action="filter-errors" data-filter="active" id="btn-err-filter-active" class="px-2.5 py-1 bg-white shadow-sm rounded-md font-bold text-slate-800">In Error</button>
-                            <button type="button" data-action="filter-errors" data-filter="fixed" id="btn-err-filter-fixed" class="px-2.5 py-1 text-slate-500 font-bold">Fixed History</button>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <div class="flex flex-wrap items-center gap-1" data-tf-scope="invErrors" data-tf-modes="all,month,week,day">
+                                <div class="flex items-center bg-slate-100 p-0.5 rounded-lg">
+                                    <button type="button" data-tf-mode="all" class="px-2 py-0.5 rounded-md font-bold text-[11px] transition-all min-h-[28px]">All</button>
+                                    <button type="button" data-tf-mode="month" class="px-2 py-0.5 rounded-md font-bold text-[11px] transition-all min-h-[28px]">Month</button>
+                                    <button type="button" data-tf-mode="week" class="px-2 py-0.5 rounded-md font-bold text-[11px] transition-all min-h-[28px]">Week</button>
+                                    <button type="button" data-tf-mode="day" class="px-2 py-0.5 rounded-md font-bold text-[11px] transition-all min-h-[28px]">Day</button>
+                                </div>
+                                <div data-tf-nav class="hidden flex items-center gap-0.5 bg-white border border-slate-200 rounded-lg p-0.5">
+                                    <button type="button" data-tf-step="-1" class="w-7 h-7 flex items-center justify-center rounded-md hover:bg-slate-100 text-slate-600 transition-colors">&lsaquo;</button>
+                                    <span data-tf-label class="font-bold text-[11px] text-slate-700 min-w-[92px] text-center">...</span>
+                                    <button type="button" data-tf-step="1" class="w-7 h-7 flex items-center justify-center rounded-md hover:bg-slate-100 text-slate-600 transition-colors disabled:opacity-30">&rsaquo;</button>
+                                </div>
+                                <button type="button" data-tf-reset class="hidden px-1.5 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-600 min-h-[28px]">Now</button>
+                            </div>
+                            <div class="flex items-center bg-slate-200/70 p-0.5 rounded-lg text-[11px]">
+                                <button type="button" data-action="filter-errors" data-filter="active" id="btn-err-filter-active" class="px-2.5 py-1 bg-white shadow-sm rounded-md font-bold text-slate-800">In Error</button>
+                                <button type="button" data-action="filter-errors" data-filter="fixed" id="btn-err-filter-fixed" class="px-2.5 py-1 text-slate-500 font-bold">Fixed History</button>
+                            </div>
                         </div>
                     </div>
                     <div class="overflow-y-auto flex-1 p-2.5 space-y-2 relative min-h-[250px]">
@@ -655,8 +695,21 @@
                             </div>
                         </div>
                         
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full">
-                            <input type="month" id="expense-month-filter" class="w-full bg-white border border-slate-200 px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-amber-500 min-h-[34px]">
+                        <div class="flex flex-wrap items-center gap-1.5 w-full" data-tf-scope="expenses" data-tf-modes="month,week,day">
+                            <div class="flex items-center bg-slate-100 p-0.5 rounded-lg">
+                                <button type="button" data-tf-mode="month" class="px-2.5 py-1 rounded-md font-bold text-xs transition-all min-h-[32px]">Month</button>
+                                <button type="button" data-tf-mode="week" class="px-2.5 py-1 rounded-md font-bold text-xs transition-all min-h-[32px]">Week</button>
+                                <button type="button" data-tf-mode="day" class="px-2.5 py-1 rounded-md font-bold text-xs transition-all min-h-[32px]">Day</button>
+                            </div>
+                            <div class="flex items-center gap-0.5 bg-white border border-slate-200 rounded-lg p-0.5">
+                                <button type="button" data-tf-step="-1" class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-slate-100 text-slate-600 transition-colors">&lsaquo;</button>
+                                <span data-tf-label class="font-bold text-xs text-slate-700 min-w-[112px] text-center">...</span>
+                                <button type="button" data-tf-step="1" class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-slate-100 text-slate-600 transition-colors disabled:opacity-30">&rsaquo;</button>
+                            </div>
+                            <button type="button" data-tf-reset class="hidden px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-600 min-h-[30px]">Now</button>
+                            <input type="month" id="expense-month-filter" class="sr-only">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
                             <select id="expense-dept-filter" class="w-full bg-white border border-slate-200 px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-amber-500 min-h-[34px]">
                                 <option value="All">All Departments</option>
                                 <option value="KhayMay">KhayMay Office</option>
@@ -947,12 +1000,6 @@
         const DEFAULT_SHEET_URL = "https://script.google.com/macros/s/AKfycbzvUlrJj9et8GXMvHtX-kLYuqDnGu9XZDN2UGc9EB5nMoZ4D2wL-HqEXIkiOMHvm4i6/exec";
         
         const State = {
-            timeframes: {
-    sales: { mode: 'day', anchor: new Date() },
-    invLog: { mode: 'day', anchor: new Date() },
-    invErrors: { mode: 'all', anchor: new Date() },
-    expenses: { mode: 'month', anchor: new Date() }
-},
             isAdmin: false,
             isCheckingOut: false,
             lastSavedSignature: "",
@@ -975,7 +1022,13 @@
             currentVoucherId: null,
             db: null,
             historyMode: 'day', 
-            historyAnchorDate: new Date()
+            historyAnchorDate: new Date(),
+            timeframes: {
+                sales: { mode: 'day', anchor: new Date() },
+                invLog: { mode: 'day', anchor: new Date() },
+                invErrors: { mode: 'all', anchor: new Date() },
+                expenses: { mode: 'month', anchor: new Date() }
+            }
         };
 
         const ProductData = {
@@ -1002,47 +1055,6 @@
         };
 
         const Utils = {
-            getTimeframeRange: (mode, anchor) => {
-    if (mode === 'all') return null;
-    if (mode === 'week') return Utils.getWeekRange(anchor);
-    if (mode === 'month') return Utils.getMonthRange(anchor);
-    return { start: Utils.startOfDay(anchor), end: Utils.endOfDay(anchor) };
-},
-formatTimeframeLabel: (mode, anchor) => {
-    if (mode === 'all') return 'All Time';
-    if (mode === 'week') {
-        const r = Utils.getWeekRange(anchor);
-        return `Week of ${r.start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
-    }
-    if (mode === 'month') return anchor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-    return anchor.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-},
-isAtCurrentTimeframe: (mode, anchor, now = Utils.getYangonTime()) => {
-    if (mode === 'all') return true;
-    if (mode === 'week') return Utils.getWeekRange(anchor).start >= Utils.getWeekRange(now).start;
-    if (mode === 'month') return Utils.getMonthRange(anchor).start >= Utils.getMonthRange(now).start;
-    return Utils.startOfDay(anchor) >= Utils.startOfDay(now);
-},
-clampTimeframe: (tf, now = Utils.getYangonTime()) => {
-    if (!tf || tf.mode === 'all') return;
-    if (tf.mode === 'week') {
-        const cur = Utils.getWeekRange(now).start;
-        if (Utils.getWeekRange(tf.anchor).start > cur) tf.anchor = new Date(cur);
-    } else if (tf.mode === 'month') {
-        const cur = Utils.getMonthRange(now).start;
-        if (Utils.getMonthRange(tf.anchor).start > cur) tf.anchor = new Date(cur);
-    } else {
-        const cur = Utils.startOfDay(now);
-        if (Utils.startOfDay(tf.anchor) > cur) tf.anchor = new Date(cur);
-    }
-},
-inTimeframe: (isoDate, tf, now = Utils.getYangonTime()) => {
-    if (!tf || tf.mode === 'all') return true;
-    const range = Utils.getTimeframeRange(tf.mode, tf.anchor);
-    if (!range) return true;
-    const t = new Date(isoDate).getTime();
-    return t >= range.start.getTime() && t <= range.end.getTime();
-},
             formatMMK: (num) => Number(num).toLocaleString('en-US'),
             showToast: (msg, type = 'success') => {
                 const container = document.getElementById('toast-container');
@@ -1079,7 +1091,50 @@ inTimeframe: (isoDate, tf, now = Utils.getYangonTime()) => {
                 const end = new Date(d.getFullYear(), d.getMonth() + 1, 0, 23, 59, 59, 999);
                 return { start, end };
             },
-            escapeHtml: (str) => String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]))
+            escapeHtml: (str) => String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m])),
+            getTimeframeRange: (mode, anchor) => {
+                if (mode === 'all') return null;
+                if (mode === 'week') return Utils.getWeekRange(anchor);
+                if (mode === 'month') return Utils.getMonthRange(anchor);
+                return { start: Utils.startOfDay(anchor), end: Utils.endOfDay(anchor) };
+            },
+            formatTimeframeLabel: (mode, anchor) => {
+                if (mode === 'all') return 'All Time';
+                if (mode === 'week') {
+                    const r = Utils.getWeekRange(anchor);
+                    return `Week of ${r.start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+                }
+                if (mode === 'month') {
+                    return anchor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+                }
+                return anchor.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            },
+            isAtCurrentTimeframe: (mode, anchor, now = Utils.getYangonTime()) => {
+                if (mode === 'all') return true;
+                if (mode === 'week') return Utils.getWeekRange(anchor).start >= Utils.getWeekRange(now).start;
+                if (mode === 'month') return Utils.getMonthRange(anchor).start >= Utils.getMonthRange(now).start;
+                return Utils.startOfDay(anchor) >= Utils.startOfDay(now);
+            },
+            clampTimeframe: (tf, now = Utils.getYangonTime()) => {
+                if (!tf || tf.mode === 'all') return;
+                if (tf.mode === 'week') {
+                    const cur = Utils.getWeekRange(now).start;
+                    if (Utils.getWeekRange(tf.anchor).start > cur) tf.anchor = new Date(cur);
+                } else if (tf.mode === 'month') {
+                    const cur = Utils.getMonthRange(now).start;
+                    if (Utils.getMonthRange(tf.anchor).start > cur) tf.anchor = new Date(cur);
+                } else {
+                    const cur = Utils.startOfDay(now);
+                    if (Utils.startOfDay(tf.anchor) > cur) tf.anchor = new Date(cur);
+                }
+            },
+            inTimeframe: (isoDate, tf, now = Utils.getYangonTime()) => {
+                if (!tf || tf.mode === 'all') return true;
+                const range = Utils.getTimeframeRange(tf.mode, tf.anchor);
+                if (!range) return true;
+                const t = new Date(isoDate).getTime();
+                return t >= range.start.getTime() && t <= range.end.getTime();
+            }
         };
 
         const UI = {
@@ -1500,16 +1555,112 @@ inTimeframe: (isoDate, tf, now = Utils.getYangonTime()) => {
                 } catch(e) { console.error("UI Render Error:", e); }
             },
 
+            renderTimeframeBars(scope) {
+                const now = Utils.getYangonTime();
+                const scopes = scope ? [scope] : Object.keys(State.timeframes);
+                scopes.forEach(sc => {
+                    const tf = State.timeframes[sc];
+                    if (!tf) return;
+                    Utils.clampTimeframe(tf, now);
+                    const atCurrent = Utils.isAtCurrentTimeframe(tf.mode, tf.anchor, now);
+                    const labelText = Utils.formatTimeframeLabel(tf.mode, tf.anchor);
+
+                    document.querySelectorAll(`[data-tf-scope="${sc}"]`).forEach(bar => {
+                        const isDark = bar.closest('#sales-summary-view') !== null;
+                        bar.querySelectorAll('[data-tf-mode]').forEach(btn => {
+                            const active = btn.dataset.tfMode === tf.mode;
+                            if (isDark) {
+                                btn.className = active
+                                    ? 'px-2 py-0.5 rounded-md font-bold text-[11px] transition-all bg-white text-indigo-900 shadow-xs'
+                                    : 'px-2 py-0.5 rounded-md font-bold text-[11px] transition-all text-indigo-100 hover:bg-indigo-700/70';
+                            } else {
+                                btn.className = active
+                                    ? 'px-2.5 py-1 rounded-md font-bold text-xs transition-all min-h-[30px] bg-white text-slate-800 shadow-xs'
+                                    : 'px-2.5 py-1 rounded-md font-bold text-xs transition-all min-h-[30px] text-slate-500 hover:text-slate-700';
+                            }
+                        });
+                        const nav = bar.querySelector('[data-tf-nav]');
+                        if (nav) {
+                            if (tf.mode === 'all') nav.classList.add('hidden');
+                            else nav.classList.remove('hidden');
+                        }
+                        const lbl = bar.querySelector('[data-tf-label]');
+                        if (lbl) lbl.innerText = labelText;
+                        const nextBtn = bar.querySelector('[data-tf-step="1"]');
+                        if (nextBtn) nextBtn.disabled = atCurrent;
+                        const resetBtn = bar.querySelector('[data-tf-reset]');
+                        if (resetBtn) {
+                            if (tf.mode !== 'all' && !atCurrent) resetBtn.classList.remove('hidden');
+                            else resetBtn.classList.add('hidden');
+                        }
+                    });
+                });
+            },
+
+            setTimeframeMode(scope, mode) {
+                const tf = State.timeframes[scope];
+                if (!tf) return;
+                tf.mode = mode;
+                tf.anchor = Utils.getYangonTime();
+                Utils.clampTimeframe(tf);
+                if (scope === 'sales') {
+                    State.historyMode = tf.mode;
+                    State.historyAnchorDate = tf.anchor;
+                    PosLogic.applyFilters();
+                } else if (scope === 'invLog') {
+                    document.getElementById('inv-log-date').value = tf.anchor.toISOString().split('T')[0];
+                    UI.renderInventoryLogs();
+                } else if (scope === 'invErrors') {
+                    UI.renderErrorItems();
+                } else if (scope === 'expenses') {
+                    document.getElementById('expense-month-filter').value = `${tf.anchor.getFullYear()}-${String(tf.anchor.getMonth() + 1).padStart(2, '0')}`;
+                    UI.renderExpenses();
+                }
+                UI.renderTimeframeBars(scope);
+            },
+
+            stepTimeframe(scope, dir) {
+                const tf = State.timeframes[scope];
+                if (!tf || tf.mode === 'all') return;
+                const now = Utils.getYangonTime();
+                const d = new Date(tf.anchor);
+                if (tf.mode === 'day') d.setDate(d.getDate() + dir);
+                else if (tf.mode === 'week') d.setDate(d.getDate() + (dir * 7));
+                else if (tf.mode === 'month') d.setMonth(d.getMonth() + dir);
+                if (dir > 0 && !Utils.isAtCurrentTimeframe(tf.mode, d, now) === false) {
+                    const candidate = { mode: tf.mode, anchor: d };
+                    Utils.clampTimeframe(candidate, now);
+                    if (candidate.anchor.getTime() === tf.anchor.getTime()) return;
+                }
+                tf.anchor = d;
+                Utils.clampTimeframe(tf, now);
+                if (scope === 'sales') {
+                    State.historyAnchorDate = tf.anchor;
+                    PosLogic.applyFilters();
+                } else if (scope === 'invLog') {
+                    document.getElementById('inv-log-date').value = tf.anchor.toISOString().split('T')[0];
+                    UI.renderInventoryLogs();
+                } else if (scope === 'invErrors') {
+                    UI.renderErrorItems();
+                } else if (scope === 'expenses') {
+                    document.getElementById('expense-month-filter').value = `${tf.anchor.getFullYear()}-${String(tf.anchor.getMonth() + 1).padStart(2, '0')}`;
+                    UI.renderExpenses();
+                }
+                UI.renderTimeframeBars(scope);
+            },
+
             renderInventoryLogs() {
-                const dateStr = document.getElementById('inv-log-date').value;
-                const localDateStr = Utils.getYangonTime().toISOString().split('T')[0];
-                const nextBtn = document.getElementById('inv-log-date-next');
-                if (nextBtn) nextBtn.disabled = (dateStr >= localDateStr);
+                const tf = State.timeframes.invLog;
+                const now = Utils.getYangonTime();
+                Utils.clampTimeframe(tf, now);
+                const dateStr = tf.anchor.toISOString().split('T')[0];
+                document.getElementById('inv-log-date').value = dateStr;
+                UI.renderTimeframeBars('invLog');
                 
                 const pFilter = document.getElementById('inv-log-product').value;
                 const sFilter = document.getElementById('inv-log-size').value;
 
-                const dailyLogs = (State.allFirebaseInventoryLogs || []).filter(l => l.date === dateStr);
+                const dailyLogs = (State.allFirebaseInventoryLogs || []).filter(l => Utils.inTimeframe(l.isoDate || (l.date + 'T00:00:00'), tf, now));
                 
                 const tb = document.getElementById('inv-log-body');
                 const empty = document.getElementById('empty-inv-log-msg');
@@ -1612,9 +1763,13 @@ inTimeframe: (isoDate, tf, now = Utils.getYangonTime()) => {
                 }
                 if (summary) summary.innerText = `${totalPendingPcs} pcs in error`;
 
-                const listToRender = State.errorFilter === 'active'
+                const tfErr = State.timeframes.invErrors;
+                const nowErr = Utils.getYangonTime();
+                UI.renderTimeframeBars('invErrors');
+                const baseErrList = State.errorFilter === 'active'
                     ? activeErrors
                     : all.filter(e => (e.fixedQty || 0) > 0 || e.status === 'Fixed');
+                const listToRender = baseErrList.filter(e => Utils.inTimeframe(e.isoDate, tfErr, nowErr));
 
                 if (listToRender.length === 0) {
                     body.innerHTML = '';
@@ -1685,12 +1840,14 @@ inTimeframe: (isoDate, tf, now = Utils.getYangonTime()) => {
                 tb.innerHTML = "";
                 
                 let total = 0;
-                const selectedMonth = document.getElementById('expense-month-filter').value;
+                const tfExp = State.timeframes.expenses;
+                const nowExp = Utils.getYangonTime();
+                UI.renderTimeframeBars('expenses');
                 const deptFilter = document.getElementById('expense-dept-filter').value;
                 const subFilter = document.getElementById('expense-sub-filter').value;
 
                 const filteredExpenses = (State.allFirebaseExpenses || []).filter(e => {
-                    if (selectedMonth && e.isoDate.substring(0, 7) !== selectedMonth) return false;
+                    if (!Utils.inTimeframe(e.isoDate, tfExp, nowExp)) return false;
                     if (deptFilter && deptFilter !== 'All' && e.department !== deptFilter) return false;
                     if (subFilter && subFilter !== 'All' && e.subCategory !== subFilter) return false;
                     return true;
@@ -2341,40 +2498,23 @@ inTimeframe: (isoDate, tf, now = Utils.getYangonTime()) => {
             },
 
             applyFilters() {
-                let start, end, label;
-                const d = State.historyAnchorDate;
-                
-                if (State.historyMode === 'day') {
-                    start = Utils.startOfDay(d);
-                    end = Utils.endOfDay(d);
-                    label = start.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
-                } else if (State.historyMode === 'week') {
-                    const range = Utils.getWeekRange(d);
-                    start = range.start; end = range.end;
-                    label = `Week of ${start.toLocaleDateString('en-US', {month:'short', day:'numeric'})}`;
-                } else {
-                    const range = Utils.getMonthRange(d);
-                    start = range.start; end = range.end;
-                    label = start.toLocaleDateString('en-US', {month:'long', year:'numeric'});
-                }
-                
-                document.getElementById('hist-date-label').innerText = label;
-                const nextHistBtn = document.getElementById('btn-hist-next');
-                if (nextHistBtn) {
-                    const today = Utils.getYangonTime();
-                    let isCurrentOrFuture = false;
-                    if (State.historyMode === 'day') isCurrentOrFuture = Utils.startOfDay(d) >= Utils.startOfDay(today);
-                    else if (State.historyMode === 'week') isCurrentOrFuture = Utils.getWeekRange(d).start >= Utils.getWeekRange(today).start;
-                    else isCurrentOrFuture = Utils.getMonthRange(d).start >= Utils.getMonthRange(today).start;
-                    nextHistBtn.disabled = isCurrentOrFuture;
-                }
+                const tf = State.timeframes.sales;
+                const now = Utils.getYangonTime();
+                Utils.clampTimeframe(tf, now);
+                State.historyMode = tf.mode;
+                State.historyAnchorDate = tf.anchor;
+
+                const range = Utils.getTimeframeRange(tf.mode, tf.anchor);
+                UI.renderTimeframeBars('sales');
                 
                 if (!State.allFirebaseSales) return;
                 
-                const startIso = start.toISOString();
-                const endIso = end.toISOString();
+                const startIso = range ? range.start.toISOString() : '';
+                const endIso = range ? range.end.toISOString() : '';
                 
-                State.sessionSales = State.allFirebaseSales.filter(s => s.isoDate >= startIso && s.isoDate <= endIso);
+                State.sessionSales = range
+                    ? State.allFirebaseSales.filter(s => s.isoDate >= startIso && s.isoDate <= endIso)
+                    : State.allFirebaseSales.slice();
                 
                 const validSales = State.sessionSales.filter(s => s.status !== 'Voided');
                 document.getElementById('stat-total-vouchers').innerText = validSales.length;
@@ -3063,72 +3203,82 @@ inTimeframe: (isoDate, tf, now = Utils.getYangonTime()) => {
             },
             
             async voidVoucher(id) {
-    if (!id || id === 'PREVIEW') return;
-    const localSale = (State.allFirebaseSales || []).find(s => s.id === id);
-    if (!localSale) { Utils.showToast("Voucher not found", "error"); return; }
-    if (localSale.status === 'Voided') { Utils.showToast("This voucher is already voided", "warn"); return; }
+                if (!id || id === 'PREVIEW') return;
+                const localSale = (State.allFirebaseSales || []).find(s => s.id === id);
+                if (!localSale) {
+                    Utils.showToast("Voucher not found", "error");
+                    return;
+                }
+                if (localSale.status === 'Voided') {
+                    Utils.showToast("This voucher is already voided", "warn");
+                    return;
+                }
 
-    if (!confirm(`WARNING: Are you sure you want to VOID voucher ${id}?\n\nThis will cross it out in history and return all items back into live inventory.`)) return;
+                if (!confirm(`WARNING: Are you sure you want to VOID voucher ${id}?\n\nThis will cross it out in history and return all items back into live inventory.`)) return;
 
-    const voidBtn = document.getElementById('btn-modal-void');
-    if (voidBtn) { voidBtn.disabled = true; voidBtn.innerText = "Voiding..."; }
+                const voidBtn = document.getElementById('btn-modal-void');
+                if (voidBtn) { voidBtn.disabled = true; voidBtn.innerText = "Voiding..."; }
 
-    try {
-        const saleRef = doc(State.db, 'sales', id);
-        const now = Utils.getYangonTime();
-        const logId = `REVERT-${id}`;
-        const logRef = doc(State.db, 'inventory_logs', logId);
+                try {
+                    const saleRef = doc(State.db, 'sales', id);
+                    const now = Utils.getYangonTime();
+                    const logId = `REVERT-${id}`;
+                    const logRef = doc(State.db, 'inventory_logs', logId);
 
-        const result = await runTransaction(State.db, async (transaction) => {
-            const snap = await transaction.get(saleRef);
-            if (!snap.exists()) return { ok: false, reason: 'missing' };
+                    const result = await runTransaction(State.db, async (transaction) => {
+                        const snap = await transaction.get(saleRef);
+                        if (!snap.exists()) return { ok: false, reason: 'missing' };
 
-            const saleData = snap.data();
-            if (saleData.status === 'Voided') return { ok: false, reason: 'already_voided' };
+                        const saleData = snap.data();
+                        if (saleData.status === 'Voided') {
+                            return { ok: false, reason: 'already_voided' };
+                        }
 
-            transaction.set(saleRef, { status: 'Voided', voidedAt: now.toISOString() }, { merge: true });
+                        transaction.set(saleRef, { status: 'Voided', voidedAt: now.toISOString() }, { merge: true });
 
-            const changes = [];
-            (saleData.items || []).forEach(i => {
-                const invRef = doc(State.db, 'inventory', `${i.category}_${i.size}`);
-                transaction.set(invRef, { product: i.category, size: i.size, stock: increment(i.qty) }, { merge: true });
-                changes.push({ product: i.category, size: i.size, change: i.qty, action: "Voided" });
-            });
+                        const changes = [];
+                        (saleData.items || []).forEach(i => {
+                            const invRef = doc(State.db, 'inventory', `${i.category}_${i.size}`);
+                            transaction.set(invRef, { product: i.category, size: i.size, stock: increment(i.qty) }, { merge: true });
+                            changes.push({ product: i.category, size: i.size, change: i.qty, action: "Voided" });
+                        });
 
-            transaction.set(logRef, {
-                type: "Consolidated_Inventory",
-                date: now.toISOString().split('T')[0],
-                isoDate: now.toISOString(),
-                notes: `Reverted Voucher: ${id}`,
-                id: logId,
-                changes: changes
-            });
-            return { ok: true };
-        });
+                        const logRec = {
+                            type: "Consolidated_Inventory",
+                            date: now.toISOString().split('T')[0],
+                            isoDate: now.toISOString(),
+                            notes: `Reverted Voucher: ${id}`,
+                            id: logId,
+                            changes: changes
+                        };
+                        transaction.set(logRef, logRec);
 
-        if (!result.ok) {
-            Utils.showToast(
-                result.reason === 'already_voided'
-                    ? "Voucher was already voided — stock was not double-restored"
-                    : "Voucher not found in database",
-                result.reason === 'already_voided' ? "warn" : "error"
-            );
-            return;
-        }
+                        return { ok: true };
+                    });
 
-        if (State.webAppUrl) fetch(State.webAppUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ type: "VoidSale", id: id }) }).catch(() => {});
-        PosLogic.closeVoucher();
-        Utils.showToast("Voucher Voided Successfully");
-    } catch (e) {
-        console.error("Void error", e);
-        Utils.showToast("Error voiding voucher", "error");
-    } finally {
-        if (voidBtn) {
-            voidBtn.disabled = false;
-            voidBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg> Void`;
-        }
-    }
-},
+                    if (!result.ok) {
+                        if (result.reason === 'already_voided') {
+                            Utils.showToast("Voucher was already voided — stock was not double-restored", "warn");
+                        } else {
+                            Utils.showToast("Voucher not found in database", "error");
+                        }
+                        return;
+                    }
+
+                    if (State.webAppUrl) fetch(State.webAppUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ type: "VoidSale", id: id }) }).catch(e => {});
+
+                    PosLogic.closeVoucher();
+                    Utils.showToast("Voucher Voided Successfully");
+                } catch (e) {
+                    console.error("Void error", e);
+                    Utils.showToast("Error voiding voucher", "error");
+                } finally {
+                    if (voidBtn) {
+                        voidBtn.disabled = false;
+                        voidBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg> Void`;
+                    }
+                }
+            },
 
                         init() {
                 // IMPORTANT: PASTE YOUR FIREBASE CONFIGURATION HERE
@@ -3226,11 +3376,13 @@ inTimeframe: (isoDate, tf, now = Utils.getYangonTime()) => {
                     const resetBtn = e.target.closest('[data-tf-reset]');
                     if (resetBtn) {
                         const tf = State.timeframes[scope];
-                        if (tf) { tf.anchor = Utils.getYangonTime(); UI.stepTimeframe(scope, 0); }
+                        if (tf) {
+                            tf.anchor = Utils.getYangonTime();
+                            UI.stepTimeframe(scope, 0);
+                        }
                         return;
                     }
                 }
-
                 const btn = e.target.closest('[data-action]');
                 if (!btn) return;
                 
@@ -3383,6 +3535,10 @@ inTimeframe: (isoDate, tf, now = Utils.getYangonTime()) => {
             if (syncDataMonth) syncDataMonth.value = `${localDate.getFullYear()}-${String(localDate.getMonth() + 1).padStart(2, '0')}`;
 
             State.historyAnchorDate = localDate;
+            Object.keys(State.timeframes).forEach(sc => {
+                State.timeframes[sc].anchor = new Date(localDate);
+            });
+            UI.renderTimeframeBars();
 
             // IMPORTANT: PASTE YOUR APPS SCRIPT URL HERE
             State.webAppUrl = localStorage.getItem('khaymay_sheet_url') || DEFAULT_SHEET_URL;
